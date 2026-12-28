@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-apk:
     runs-on: ubuntu-latest
@@ -28,27 +32,38 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Setup Android SDK (v4)
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+
+      - name: Accept Android SDK licenses
+        run: |
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          echo "JAVA_HOME=$JAVA_HOME"
+          java -version
+          node -v
+          echo "ANDROID_HOME=$ANDROID_HOME"
 
       - name: Install dependencies and build offline web bundle
         run: |
-          npm install --legacy-peer-deps
+          npm install --no-audit --no-fund --legacy-peer-deps
           npm run build
-          rm -f dist/*.zip
+          rm -rf dist/*.zip dist/src
 
-      - name: Install Capacitor and generate Android project
+      - name: Install Capacitor 7 packages (saved to CI package.json)
         run: |
-          npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
+          npm install --no-audit --no-fund --legacy-peer-deps @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
+          npx cap doctor || true
           rm -rf android
           npx cap add android
 
-      - name: Configure landscape fullscreen, offline manifest, and launcher icons
+      - name: Configure landscape fullscreen, pure offline manifest, and launcher icons
         run: |
           python3 - <<'PY'
           import os, re, shutil, subprocess, textwrap
 
-          # 1. AndroidManifest.xml: pure offline (no INTERNET permission) + landscape lock
+          # 1. AndroidManifest.xml: pure offline (remove INTERNET permission) + lock sensorLandscape
           manifest_path = "android/app/src/main/AndroidManifest.xml"
           with open(manifest_path, "r", encoding="utf-8") as f:
               xml = f.read()
@@ -65,16 +80,18 @@ jobs:
                   'android:screenOrientation="sensorLandscape"',
                   xml,
               )
-          else:
+          elif 'android:launchMode="singleTask"' in xml:
               xml = xml.replace(
                   'android:launchMode="singleTask"',
                   'android:launchMode="singleTask"\n            android:screenOrientation="sensorLandscape"',
+                  1,
               )
 
           with open(manifest_path, "w", encoding="utf-8") as f:
               f.write(xml)
+          print("Updated AndroidManifest.xml")
 
-          # 2. MainActivity.java: immersive sticky fullscreen + keep screen awake
+          # 2. MainActivity.java: edge-to-edge immersive sticky fullscreen + keep screen awake
           main_java = None
           for root, _, files in os.walk("android/app/src/main/java"):
               if "MainActivity.java" in files:
@@ -135,6 +152,7 @@ jobs:
               """)
               with open(main_java, "w", encoding="utf-8") as f:
                   f.write(java_code)
+              print("Updated MainActivity.java at", main_java)
 
           # 3. Copy generated icons into Android mipmap launcher folders
           base_icon = "public/pwa-512x512.png"
@@ -166,16 +184,17 @@ jobs:
                       )
                   else:
                       shutil.copy2(src_file, out_path)
+          print("Updated Android launcher icons (convert:", has_convert, ")")
           PY
 
-      - name: Sync web bundle into Android APK project
+      - name: Sync web bundle into Android project
         run: npx cap sync android
 
       - name: Build Offline Debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleDebug --no-daemon --stacktrace
           cp app/build/outputs/apk/debug/app-debug.apk ../Gaon-Se-Shehr-Offline.apk
           ls -lh ../Gaon-Se-Shehr-Offline.apk
 
