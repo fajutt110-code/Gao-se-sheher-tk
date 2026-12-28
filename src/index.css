@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #121417;
+    color: #f5f3ee;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    touch-action: none;
+    overscroll-behavior: none;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+}
+
+/* Full edge-to-edge auto-landscape stage — works even when phone rotation lock is ON */
+:root {
+  --vp-w: 100dvw;
+  --vp-h: 100dvh;
+}
+
+.game-viewport-shell {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--vp-w, 100vw);
+  height: var(--vp-h, 100vh);
+  background-color: #121417;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.game-stage-16x9 {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--vp-w, 100vw);
+  height: var(--vp-h, 100vh);
+  overflow: hidden;
+  background-color: #121417;
+  transform: none;
+  transform-origin: center center;
+}
+
+/* Force sideways full-screen landscape whenever viewport is taller than wide */
+html[data-rotated='1'] .game-stage-16x9 {
+  top: 50%;
+  left: 50%;
+  width: var(--vp-h, 100vh);
+  height: var(--vp-w, 100vw);
+  transform: translate(-50%, -50%) rotate(90deg);
+  transform-origin: center center;
+}
+
+@media (orientation: portrait) {
+  html:not([data-rotated='0']) .game-stage-16x9 {
+    top: 50%;
+    left: 50%;
+    width: var(--vp-h, 100dvh);
+    height: var(--vp-w, 100dvw);
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center center;
+  }
+}
+
+.font-display {
+  font-family: 'Roboto Condensed', 'Arial Narrow', 'DIN Condensed', system-ui, -apple-system, sans-serif;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.menu-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.menu-scroll::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.04);
+}
+.menu-scroll::-webkit-scrollbar-thumb {
+  background: rgba(217, 164, 65, 0.45);
+  border-radius: 3px;
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Gaon Se Shehr — Pakistani Life Simulator",
+  "description": "A realistic 3D third-person open-world life simulator set in a Pakistani village and city. Work jobs, enter buildings, drive vehicles, manage finances, and rise from humble village life to success.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,16 @@
+{
+  "appId": "com.gaonseshehr.game",
+  "appName": "Gaon Se Shehr",
+  "webDir": "dist",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#121417",
+  "android": {
+    "backgroundColor": "#121417",
+    "allowMixedContent": false,
+    "captureInput": true
+  },
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false
+  }
+}

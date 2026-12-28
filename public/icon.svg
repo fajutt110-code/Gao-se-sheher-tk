@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="28" fill="#121417"/>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f7c95c"/>
+      <stop offset="100%" stop-color="#e89432"/>
+    </linearGradient>
+    <clipPath id="badge">
+      <rect x="14" y="14" width="100" height="100" rx="22"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#badge)">
+    <rect x="14" y="14" width="100" height="60" fill="url(#sky)"/>
+    <circle cx="64" cy="60" r="22" fill="#fff2b8"/>
+    <path d="M18 62V44h10v18h4V38h12v24h4V46h9v16h5V34h14v28h5V42h12v20h4V48h10v14z" fill="#b4752b"/>
+    <rect x="14" y="62" width="100" height="52" fill="#4f8b37"/>
+    <path d="M64 62 C50 74, 86 80, 46 114 L82 114 C96 86, 62 76, 68 62 Z" fill="#d99d4b"/>
+    <path d="M65 66 C56 76, 78 82, 62 110" fill="none" stroke="#fff3c4" stroke-width="2" stroke-dasharray="4 4"/>
+    <rect x="24" y="72" width="22" height="16" rx="1" fill="#b97b42"/>
+    <path d="M21 72 L35 62 L49 72 Z" fill="#7c4c22"/>
+    <rect x="32" y="78" width="6" height="10" fill="#2c1d10"/>
+    <rect x="74" y="84" width="14" height="14" rx="4" fill="#1faa59"/>
+    <rect x="76" y="86" width="10" height="5" rx="1" fill="#e7f5ff"/>
+    <circle cx="77" cy="99" r="3" fill="#182026"/>
+    <circle cx="85" cy="99" r="3" fill="#182026"/>
+  </g>
+</svg>
